@@ -28,8 +28,8 @@ def prepare(output: Path, core_root: Path | None = None) -> dict:
     core_root = core_root.resolve()
     export = core_root / EXPORT
     top = export / "cnn_core.v"
-    if not top.is_file() or "layer12_out_TDATA" not in top.read_text():
-        raise ValueError("Expected the native waveform/layer12_out CNN IP export")
+    if not top.is_file() or "layer17_out_TDATA" not in top.read_text():
+        raise ValueError("Expected the native waveform/layer17_out CNN IP export")
     assets = sorted(p for p in export.iterdir() if p.suffix in {".v", ".vh", ".dat"})
     for path in assets:
         if path.suffix in {".v", ".vh"}:

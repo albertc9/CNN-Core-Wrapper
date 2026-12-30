@@ -9,6 +9,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def core_revision():
+    core = subprocess.run(["bender", "path", "cnn-core"], cwd=ROOT,
+                          text=True, capture_output=True, check=True).stdout.strip()
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=core,
+                          text=True, capture_output=True, check=True).stdout.strip()
+
+
 class VerificationCliTest(unittest.TestCase):
     def test_qualifies_recovery_after_reset_in_each_transaction_phase(self):
         with tempfile.TemporaryDirectory(prefix="wrapper-recovery-") as tmp:
@@ -46,10 +53,10 @@ class VerificationCliTest(unittest.TestCase):
             extra.mkdir()
             (extra / "input.hex").write_text(("0"*128 + "\n")*32)
             # Independent committed Vitis result for one all-zero window.
-            (extra / "expected.hex").write_text("001ff9c3\n")
+            (extra / "expected.hex").write_text("00000fef\n")
             (extra / "reference.json").write_text(json.dumps({
                 "windows": 1, "vitis_crosscheck_windows": 96,
-                "ip_revision": "eca9b12f9f49f4b7324ed9ed241a44086ca9c842",
+                "ip_revision": core_revision(),
                 "files": {name: hashlib.sha256((extra / name).read_bytes()).hexdigest()
                           for name in ["input.hex", "expected.hex"]},
             }))
@@ -69,11 +76,11 @@ class VerificationCliTest(unittest.TestCase):
             extra = root / "extra"
             extra.mkdir()
             (extra / "input.hex").write_text(("0"*128 + "\n")*32)
-            # Deliberately wrong by one bit; the independent zero-window result is 001ff9c3.
-            (extra / "expected.hex").write_text("001ff9c2\n")
+            # Deliberately wrong by one bit; the independent zero-window result is 00000fef.
+            (extra / "expected.hex").write_text("00000fee\n")
             (extra / "reference.json").write_text(json.dumps({
                 "windows": 1, "vitis_crosscheck_windows": 96,
-                "ip_revision": "eca9b12f9f49f4b7324ed9ed241a44086ca9c842",
+                "ip_revision": core_revision(),
                 "files": {name: hashlib.sha256((extra / name).read_bytes()).hexdigest()
                           for name in ["input.hex", "expected.hex"]},
             }))

@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class NpzReferenceTest(unittest.TestCase):
     def test_supplied_npz_gets_a_bit_exact_reference_checked_against_vitis(self):
         core = Path(os.environ["CNN_CORE_ROOT"])
-        npz = core / "data/verification_data_2cv_k5s3_f12_es0.npz"
+        npz = core / ("models/k7s2_depthwise_dense32_narrow/"
+                      "verification_data_01_k7s2_depthwise_dense32_narrow.npz")
         with tempfile.TemporaryDirectory(prefix="wrapper-reference-") as tmp:
             run = subprocess.run([sys.executable, str(ROOT / "scripts/build_reference.py"),
                                   "--core-root", str(core), "--npz", str(npz),

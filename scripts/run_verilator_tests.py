@@ -33,7 +33,7 @@ def main():
     core = Path(manifest["core_root"])
     tv = core / "cnn_core/cnn_core_prj/solution1/sim/tv"
     inputs = tv / "cdatafile/c.cnn_core.autotvin_waveform.dat"
-    expected = tv / "rtldatafile/rtl.cnn_core.autotvout_layer12_out.dat"
+    expected = tv / "rtldatafile/rtl.cnn_core.autotvout_layer17_out.dat"
     words = re.findall(r"^0x([0-9a-fA-F]+)$", inputs.read_text(), re.M)
     scores = re.findall(r"^0x([0-9a-fA-F]+)$", expected.read_text(), re.M)
     if len(scores) != 96 or len(words) != 32*len(scores):
