@@ -1,7 +1,7 @@
 packages:
   cnn-core:
-    revision: 7e26d15cab2e4f0686a9712b46813327e7091e12
-    version: 4.4.0
+    revision: 5c81c65c03bcceccf2d5f19ddf872bab27c9cdb8
+    version: 5.0.0
     source:
       Git: git@github.com:NuDAQ/CNN-Core-Generator.git
     dependencies: []
