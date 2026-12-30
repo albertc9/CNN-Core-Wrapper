@@ -27,7 +27,11 @@ module WRAPPER_TOP #(
         end
     endgenerate
 
-    // No packing, score conversion, additional latency, or start scheduling.
+    // The IP returns the score in 16 bits. The upper output bits are zero.
+    wire [15:0] core_score;
+    assign output_data = {{(OUTPUT_WIDTH-16){1'b0}}, core_score};
+
+    // No score conversion, additional latency, or start scheduling.
     cnn_core cnn_core_inst (
         .ap_clk           (clk),
         .ap_rst_n         (rst_n),
@@ -38,8 +42,8 @@ module WRAPPER_TOP #(
         .waveform_TDATA   (input_data),
         .waveform_TVALID  (input_valid),
         .waveform_TREADY  (input_ready),
-        .layer12_out_TDATA (output_data),
-        .layer12_out_TVALID(output_valid),
-        .layer12_out_TREADY(output_ready)
+        .layer17_out_TDATA (core_score),
+        .layer17_out_TVALID(output_valid),
+        .layer17_out_TREADY(output_ready)
     );
 endmodule

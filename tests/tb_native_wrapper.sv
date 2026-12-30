@@ -8,7 +8,7 @@ module tb_native_wrapper;
     wire input_ready, output_valid, done, idle, ready;
     wire [31:0] output_data;
     wire ref_ir, ref_ov, ref_done, ref_idle, ref_ready;
-    wire [31:0] ref_data;
+    wire [15:0] ref_data;
     logic [511:0] words [0:MAX_WINDOWS*32-1];
     logic [31:0] scores [0:MAX_WINDOWS-1];
     integer scenario = 0, gaps = 0, input_stalls = 0, output_stalls = 0;
@@ -22,8 +22,8 @@ module tb_native_wrapper;
         .ap_clk(clk), .ap_rst_n(rst_n), .ap_start(start),
         .ap_done(ref_done), .ap_idle(ref_idle), .ap_ready(ref_ready),
         .waveform_TDATA(input_data), .waveform_TVALID(input_valid),
-        .waveform_TREADY(ref_ir), .layer12_out_TDATA(ref_data),
-        .layer12_out_TVALID(ref_ov), .layer12_out_TREADY(output_ready)
+        .waveform_TREADY(ref_ir), .layer17_out_TDATA(ref_data),
+        .layer17_out_TVALID(ref_ov), .layer17_out_TREADY(output_ready)
     );
 
     task automatic check_ports;
@@ -31,7 +31,7 @@ module tb_native_wrapper;
                 {ref_ir,ref_ov,ref_done,ref_idle,ref_ready})
             else $fatal(1, "wrapper changed native handshake/control or added latency");
         if (output_valid)
-            assert (output_data === ref_data)
+            assert (output_data === {16'b0, ref_data})
                 else $fatal(1, "wrapper changed raw native score bits");
     endtask
 

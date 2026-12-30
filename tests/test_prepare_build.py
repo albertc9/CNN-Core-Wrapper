@@ -19,11 +19,12 @@ class PrepareBuildTest(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             manifest = json.loads((Path(tmp) / "manifest.json").read_text())
-            self.assertEqual(manifest["ip_revision"],
-                             "eca9b12f9f49f4b7324ed9ed241a44086ca9c842")
+            revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=CORE,
+                                      text=True, capture_output=True, check=True)
+            self.assertEqual(manifest["ip_revision"], revision.stdout.strip())
             self.assertEqual(manifest["part"], "xcku5p-ffvb676-2-e")
             rtl = Path(tmp) / "rtl"
-            self.assertIn("layer12_out_TDATA", (rtl / "cnn_core.v").read_text())
+            self.assertIn("layer17_out_TDATA", (rtl / "cnn_core.v").read_text())
             self.assertTrue(list(Path(tmp).glob("*.dat")), "ROM assets are required at runtime")
             self.assertTrue(all((Path(tmp) / entry["path"]).is_file()
                                 for entry in manifest["files"]))

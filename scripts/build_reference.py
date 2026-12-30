@@ -60,7 +60,7 @@ def main():
         raise RuntimeError("C++ reference did not complete every window")
     tv = core / "cnn_core/cnn_core_prj/solution1/sim/tv"
     ref_input = tv / "cdatafile/c.cnn_core.autotvin_waveform.dat"
-    ref_output = tv / "rtldatafile/rtl.cnn_core.autotvout_layer12_out.dat"
+    ref_output = tv / "rtldatafile/rtl.cnn_core.autotvout_layer17_out.dat"
     original_words = re.findall(r"^0x([0-9a-fA-F]+)$", ref_input.read_text(), re.M)
     original_scores = re.findall(r"^0x([0-9a-fA-F]+)$", ref_output.read_text(), re.M)
     if [int(w, 16) for w in words[:96*32]] != [int(w, 16) for w in original_words]:
