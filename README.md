@@ -16,10 +16,12 @@ A window has 256 time steps and four model channels, transferred as 32 input wor
 
 ```text
 sample = signed(slot[9:0]) / 32
-score  = signed(output_data[20:0]) / 512
+score  = signed(output_data[11:0]) / 16
 ```
 
-Output bits `[31:21]` are zero-filled by the IP. Interpret the low 21 bits as signed before comparing thresholds. The wrapper preserves raw bits and does not perform the previous score scaling or upstream ADC clipping.
+The IP score is `ap_fixed<12,8>` in a 16-bit stream word; output bits `[31:12]` are always zero (the IP zero-fills `[15:12]`, the wrapper `[31:16]`). Interpret the low 12 bits as signed before comparing thresholds. The wrapper preserves raw bits and does not perform score scaling or ADC clipping.
+
+The core input type `ap_fixed<10,5>` truncates and wraps, so the source must round and saturate to it. Every 10-bit code from -512 to 511 is legal at this port.
 
 Each stream advances only on its own `valid && ready`. A source holds valid and payload while stalled. Input gaps and finite output backpressure are supported. Keep each start request asserted until its corresponding native ready event; after the last request is acknowledged, deassert start to avoid starting an extra task. `ready`, last-input acceptance, `done`, and result consumption are distinct events.
 
@@ -29,7 +31,7 @@ The retained parameters support exactly `INPUT_WIDTH=512`, `OUTPUT_WIDTH=32`, `N
 
 ## Dependencies
 
-`Bender.yml` and `Bender.lock` pin CNN-Core-Generator revision `eca9b12f9f49f4b7324ed9ed241a44086ca9c842`. This repository uses a direct Bender manifest. Bender 0.32.1 was used for dependency resolution; no Bendis workspace migration is required.
+`Bender.yml` requires CNN-Core-Generator 5.x and `Bender.lock` pins its revision. Generator 5.0.0 is the first release with the `layer17_out` score port that this wrapper connects; wrapper 6.x belongs to the 4.x cores (`layer12_out`, 21-bit score). This repository uses a direct Bender manifest.
 
 ```sh
 bender update cnn-core
@@ -48,7 +50,7 @@ Consumer targets receive RTL and IP assets without wrapper-top XDC. The dedicate
 
 ## RTL verification
 
-Tested locally with Verilator 5.046 and Python 3.14. The actual generated IP runs alongside a bare-IP instance, with scores independently checked against committed Vitis RTL reference transactions. No model stub is used for qualification.
+Tested locally with Verilator 5.054 and Python 3.15. The actual generated IP runs alongside a bare-IP instance, with scores independently checked against committed Vitis RTL reference transactions. No model stub is used for qualification.
 
 ```sh
 python3 scripts/run_verilator_tests.py
@@ -67,7 +69,7 @@ On Linux with Vitis HLS 2023.2 headers, G++ and NumPy, generate additional refer
 python3 -m pip install -r requirements-verification.txt
 python3 scripts/build_reference.py \
   --core-root "$(bender path cnn-core)" \
-  --npz /path/to/verification_data_2cv_k5s3_f12_es0.npz \
+  --npz "$(bender path cnn-core)/models/k7s2_depthwise_dense32_narrow/verification_data_01_k7s2_depthwise_dense32_narrow.npz" \
   --hls-include /tools/Xilinx/Vitis_HLS/2023.2/include \
   --output /tmp/cnn-npz-reference
 ```
@@ -116,7 +118,7 @@ Passing requires nonnegative setup, hold, and pulse-width slack, complete requir
 
 The intended next integration uses two cores. Update the system to:
 
-1. Instantiate the 512-bit interface and decode signed 21-bit scores with nine fractional bits; update thresholds consistently.
+1. Instantiate the 512-bit interface and decode signed 12-bit scores with four fractional bits; update thresholds consistently.
 2. Produce 512-bit words from its 256-bit ADC-side stream, with correct time/channel ordering and 32 accepted words per window.
 3. Gate FIFO reads, stream validity, and counters by actual availability and successful handshakes.
 4. Reuse lane metadata queues and result arbitration, while proving capacity under the new IP and backpressure.

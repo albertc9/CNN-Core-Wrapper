@@ -1,5 +1,34 @@
 # Native CNN Wrapper Qualification
 
+## v7.0.0: depthwise Dense-32 core (2026-12-30)
+
+Status: the wrapper passes actual-IP RTL verification and routed 200 MHz OOC with CNN-Core-Generator `f3dc62d` (release 5.0.0). System integration, full-board timing and board tests are not part of this result.
+
+The core changed its score port to `layer17_out`, a 16-bit stream word with an `ap_fixed<12,8>` score. The wrapper connects that port and zero-extends the word, so its own 32-bit output port is unchanged. Consumers must decode `signed(output_data[11:0]) / 16` instead of the 21-bit score of 6.x; this is the reason for the major version. Wrapper RTL SHA-256: `0437fc04a81c14acbca57f9d7e4bca50f6e97358b1d6643aa81a625dd2a63982`.
+
+Functional evidence, Verilator 5.054 on the exported IP: 96 Vitis windows plus the 1,000 supplied windows (NPZ SHA-256 `89dd9dd0acfc0ad913b260fb62f3ab143432715c5b6a888168c1b468dce6d3c5`) match bit for bit for continuous flow, input gaps with backpressure, and reset during input, computation and a blocked output. Every full scenario checks 35,072 input words and 1,096 results, starts and done events. The one-shot scenario and the wrong-score negative test also pass. The additional references come from the unchanged HLS C++ with Vitis 2023.2 types, after it reproduced the inputs and scores of all 96 Vitis windows.
+
+The 96 built-in windows contain the lowest input code, -512. The first version of the reference harness saturated symmetrically at -511 and was rejected by its own cross-check; the harness now keeps the full input range.
+
+Routed OOC, Vivado 2023.2, `xcku5p-ffvb676-2-e`, same `WRAPPER_OOC` fixture and gates as below:
+
+| Item | v7.0.0 | 2026-09-17 core |
+| --- | ---: | ---: |
+| Clock period / boundary budget | 5.000 / 4.000 ns | 5.000 / 4.000 ns |
+| Setup WNS | +0.174 ns | +0.166 ns |
+| Hold WHS | +0.010 ns | +0.010 ns |
+| Pulse-width WPWS | +1.958 ns | +1.968 ns |
+| `u_wrapper` LUTs | 28,801 | 28,215 |
+| `u_wrapper` FFs | 25,367 | 19,268 |
+| `u_wrapper` DSPs | 148 | 64 |
+| `u_wrapper` block RAM tiles | 22 | 0 |
+
+Routing is complete, all timing coverage checks report zero, and there are no DRC errors or critical warnings (146 DSP pipelining recommendations and one no-routable-load warning). The worst setup path is the synchronous reset launch path into the dense stage under the 4 ns boundary budget, with 98% routing delay. The physical build used wrapper `ad39dfc`; later commits change only the reference harness, tests and documents.
+
+Evidence is kept in `notes-untracked/evidence/v7.0.0-20261230/`; the routed checkpoint stays in `/home/work1/Works/ait-v44-20261230/wrapper-ooc/` (SHA-256 `15501d982b90ff916a9ec616a29d141fa2ddfbd37ab602bc2c6c464461dfeeb3`).
+
+## Original native wrapper delivery (2026-09-17)
+
 Date: 2026-09-17. Status: independent wrapper delivery passed actual-IP RTL verification and routed 200 MHz qualification. Two-core system integration and board validation remain separate work.
 
 ## Source identity
