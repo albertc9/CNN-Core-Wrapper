@@ -28,8 +28,9 @@ int main(int argc, char **argv) {
             for (unsigned s = 0; s < 32; ++s) {
                 float sample;
                 if (!source.read(reinterpret_cast<char *>(&sample), sizeof(sample))) return 4;
-                // The core input type truncates and wraps; the system rounds and saturates.
-                word[s] = ap_fixed<10, 5, AP_RND, AP_SAT_SYM>(sample);
+                // The core input type truncates and wraps, so the source must round and
+                // saturate. The full code range is legal here, down to -512.
+                word[s] = ap_fixed<10, 5, AP_RND, AP_SAT>(sample);
             }
             for (int s = 31; s >= 0; --s) {
                 ap_int<10> code = word[s].range(9, 0);
